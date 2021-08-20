@@ -1,0 +1,84 @@
+FROM shogo82148/p5-aws-lambda:build-5.34-paws.al2 AS builder
+LABEL org.opencontainers.image.source=https://github.com/drdrew42/renderer
+MAINTAINER drdrew42
+
+WORKDIR /var/task
+# # ARG DEBIAN_FRONTEND=noninteractive
+# # ENV TZ=America/New_York
+
+# # RUN amazon-linux-extras install epel -y
+
+# # try to use the lib*-perl into cpanm
+
+# # RUN yum clean all && \
+# #     yum install -y autoconf \
+# #     git \
+# #     gcc \
+# #     npm \
+# #     make \
+# #     curl \
+# #     nodejs \
+# #     dvipng \
+# #     openssl \
+# #     libc-dev \
+# #     cpanminus \
+# #     libssl-dev \
+# #     libgd-perl \
+# #     zlib1g-dev \
+# #     ImageMagick \
+# #     libdbi-perl \
+# #     libjson-perl \
+# #     libcgi-pm-perl \
+# #     libjson-xs-perl \
+# #     ca-certificates \
+# #     libstorable-perl \
+# #     libdatetime-perl \
+# #     libuuid-tiny-perl \
+# #     libtie-ixhash-perl \
+# #     libhttp-async-perl \
+# #     libnet-ssleay-perl \
+# #     libarchive-zip-perl \
+# #     libcrypt-ssleay-perl \
+# #     libclass-accessor-perl \
+# #     libstring-shellquote-perl \
+# #     libextutils-cbuilder-perl \
+# #     libproc-processtable-perl \
+# #     libmath-random-secure-perl \
+# #     libdata-structure-util-perl \
+# #     liblocale-maketext-lexicon-perl
+
+# RUN cpanm  --notest --no-man-pages Mojo::Base \
+#             Mojo::File \
+#             Statistics::R::IO::Rserve \
+#             Date::Format \
+#             Future::AsyncAwait \
+#             Crypt::JWT \
+#             IO::Socket::SSL \
+#             CGI::Cookie \
+#             String::ShellQuote \
+#             Proc::ProcessTable \
+#             DBI \
+#             Tie::IxHash \
+#             UUID::Tiny
+
+FROM shogo82148/p5-aws-lambda:5.34-paws.al2
+# COPY --from=builder /opt/bin/* /opt/bin/
+# COPY --from=builder /opt/lib/perl5/* /opt/lib/perl5/
+# # COPY extra/ /opt/
+
+# # ENV MOJO_MODE=production
+
+# TODO instead set up /extra so that it contains a local copy of the CPAMN modules
+
+COPY . .
+
+# RUN sudo cp render_app.conf.dist render_app.conf
+
+# RUN cd lib/WeBWorK/htdocs && npm install && cd ../../..
+
+
+EXPOSE 3000
+
+CMD [ "test.handler" ]
+# CMD ./script/render_app
+# docker build -t hello-perl -f DockerfileAWS . && docker run --rm hello-perl
